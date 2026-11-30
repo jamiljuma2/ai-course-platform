@@ -75,7 +75,6 @@ export async function POST(req: NextRequest) {
   }
 
   revalidatePath('/')
-  revalidatePath('/#enroll')
 
   return NextResponse.json({ course: data })
 }
@@ -126,7 +125,6 @@ export async function PATCH(req: NextRequest) {
   }
 
   revalidatePath('/')
-  revalidatePath('/#enroll')
 
   return NextResponse.json({ course: data })
 }

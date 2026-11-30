@@ -123,23 +123,18 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
       errors[field] ? 'border-red-500' : 'border-brand-100 hover:border-brand-300 focus:border-brand-500'
     }`
 
-  return (
-    <section id="enroll" className="py-20 bg-brand-50/60 border-y border-brand-50">
-      <div className="max-w-xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-12">
-          <p className="section-label mb-3">Get Started Today</p>
-          <h2 className="text-4xl font-bold text-dark-900 mb-4">Enroll in 60 Seconds</h2>
-          <p className="text-dark-600">Pay with M-Pesa — no card or account needed</p>
-        </div>
+  if (!isOpen && step === 'form') return null
 
-        {(isOpen || step !== 'form') && <div aria-hidden="true" className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm" />}
-        <div
-          role={isOpen || step !== 'form' ? 'dialog' : undefined}
-          aria-modal={isOpen || step !== 'form' ? true : undefined}
-          aria-hidden={loading}
-          aria-labelledby={step === 'form' ? 'enrollment-title' : 'payment-status-title'}
-          className={`card enrollment-card ${isOpen || step !== 'form' ? 'fixed left-1/2 top-1/2 z-[100] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 max-h-[calc(100dvh-2rem)] overflow-y-auto' : ''}`}
-        >
+  return (
+    <>
+      <div aria-hidden="true" className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm" />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-hidden={loading}
+        aria-labelledby={step === 'form' ? 'enrollment-title' : 'payment-status-title'}
+        className="card enrollment-card fixed left-1/2 top-1/2 z-[100] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 max-h-[calc(100dvh-2rem)] overflow-y-auto"
+      >
           {/* --- FORM STEP --- */}
           {step === 'form' && (
             <form onSubmit={handleSubmit} className="space-y-5">
@@ -318,32 +313,31 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
               </button>
             </div>
           )}
-        </div>
-        {loading && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-dark-900/55 p-4 backdrop-blur-sm animate-fade-in">
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="payment-loading-title"
-              aria-describedby="payment-loading-description"
-              aria-busy="true"
-              className="w-full max-w-sm rounded-2xl border border-brand-100 bg-white p-7 text-center shadow-2xl animate-fade-up"
-            >
-              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-                <Loader2 size={28} className="animate-spin" aria-hidden="true" />
-              </div>
-              <h2 id="payment-loading-title" className="text-lg font-bold text-dark-900">Connecting to M-Pesa</h2>
-              <p id="payment-loading-description" className="mt-2 text-sm leading-relaxed text-dark-500">
-                Please wait while we prepare your secure payment prompt.
-              </p>
-              <div className="mt-5 flex items-center justify-center gap-2 text-xs font-medium text-brand-700" role="status" aria-live="polite">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500" />
-                This usually takes a few seconds
-              </div>
+      </div>
+      {loading && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-dark-900/55 p-4 backdrop-blur-sm animate-fade-in">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="payment-loading-title"
+            aria-describedby="payment-loading-description"
+            aria-busy="true"
+            className="w-full max-w-sm rounded-2xl border border-brand-100 bg-white p-7 text-center shadow-2xl animate-fade-up"
+          >
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+              <Loader2 size={28} className="animate-spin" aria-hidden="true" />
+            </div>
+            <h2 id="payment-loading-title" className="text-lg font-bold text-dark-900">Connecting to M-Pesa</h2>
+            <p id="payment-loading-description" className="mt-2 text-sm leading-relaxed text-dark-500">
+              Please wait while we prepare your secure payment prompt.
+            </p>
+            <div className="mt-5 flex items-center justify-center gap-2 text-xs font-medium text-brand-700" role="status" aria-live="polite">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500" />
+              This usually takes a few seconds
             </div>
           </div>
-        )}
-      </div>
-    </section>
+        </div>
+      )}
+    </>
   )
 }

@@ -52,7 +52,7 @@ export default function PricingSection() {
           </div>
 
           {/* CTA */}
-          <a href="#enroll" className="btn-primary w-full text-base glow-brand">
+          <a href="#courses" className="btn-primary w-full text-base glow-brand">
             Enroll Now — Pay with M-Pesa
             <ArrowRight size={18} />
           </a>

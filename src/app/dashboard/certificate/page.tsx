@@ -40,7 +40,7 @@ export default async function CertificatePage() {
           </div>
           <h1 className="text-2xl font-bold text-dark-900 mb-3">No active enrollment</h1>
           <p className="text-dark-600 mb-6">You need an active enrollment before generating a certificate.</p>
-          <Link href="/#enroll" className="btn-primary w-full">Enroll Now</Link>
+          <Link href="/#courses" className="btn-primary w-full">Enroll Now</Link>
         </div>
       </div>
     )

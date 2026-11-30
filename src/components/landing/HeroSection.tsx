@@ -18,7 +18,7 @@ export default function HeroSection({ courseCount }: { courseCount: number }) {
             <span className="hero-eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
             <h1>Upgrade your skills and knowledge with our online courses</h1>
             <p>Discover practical AI and web development skills. Learn at your pace, build real projects, and create new possibilities.</p>
-            <div className="hero-actions"><a href="#courses" className="hero-white-button">Explore courses <ArrowRight size={16} /></a><a href="#enroll" className="hero-outline-button">Get started</a></div>
+            <div className="hero-actions"><a href="#courses" className="hero-white-button">Explore courses <ArrowRight size={16} /></a><a href="#courses" className="hero-outline-button">Get started</a></div>
             <span className="hero-note">{courseCount} practical courses · Lifetime access · M-Pesa payments</span>
           </div>
           <div className="hero-photo"><Image width={1374} height={1145} priority sizes="(max-width: 640px) 100vw, 550px" src="/images/academy-students.png" alt="Two students learning together with a laptop and books" /></div>

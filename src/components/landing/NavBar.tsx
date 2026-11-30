@@ -123,7 +123,7 @@ export default function NavBar() {
           <a href="#courses" onClick={() => setOpen(false)} className="block text-dark-600 hover:text-brand-600">Courses</a>
           <a href="#about" onClick={() => setOpen(false)} className="block text-dark-600 hover:text-brand-600">About us</a>
           <a href="#reviews" onClick={() => setOpen(false)} className="block text-dark-600 hover:text-brand-600">Reviews</a>
-          <a href="#enroll" onClick={() => setOpen(false)} className="block text-dark-600 hover:text-brand-600">Enroll</a>
+          <a href="#courses" onClick={() => setOpen(false)} className="block text-dark-600 hover:text-brand-600">Enroll</a>
           {!loading && user && (
             <Link href="/dashboard" onClick={() => setOpen(false)} className="block text-dark-600 hover:text-brand-600">Dashboard</Link>
           )}

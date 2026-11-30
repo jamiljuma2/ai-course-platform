@@ -19,7 +19,7 @@ export default function FooterSection() {
             <ul className="space-y-2 text-dark-600 text-sm">
               <li><a href="#courses" className="hover:text-brand-700 transition-colors">All Courses</a></li>
               <li><a href="#about" className="hover:text-brand-700 transition-colors">About Us</a></li>
-              <li><a href="#enroll" className="hover:text-brand-700 transition-colors">Enroll Now</a></li>
+              <li><a href="#courses" className="hover:text-brand-700 transition-colors">Enroll Now</a></li>
               <li><a href="/dashboard" className="hover:text-brand-700 transition-colors">Student Dashboard</a></li>
             </ul>
           </div>

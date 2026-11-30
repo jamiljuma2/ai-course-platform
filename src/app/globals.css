@@ -146,7 +146,7 @@
 .course-stars { display: flex; align-items: center; gap: 2px; color: #389b50; margin: 12px 0; }.course-stars span { margin-left: 4px; font-size: 9px; color: #818781; }
 .course-meta { border-top: 1px solid #edf0ed; padding-top: 12px; display: grid; gap: 6px; font-size: 10px; color: #7c827c; }.course-meta span { display: flex; align-items: center; gap: 7px; }.course-meta svg { color: #389b50; }
 .course-enroll { display: flex; align-items: center; justify-content: center; gap: 8px; background: #389b50; color: white; margin-top: 16px; padding: 9px; font-size: 11px; border-radius: 2px; text-decoration: none; cursor: pointer; }.course-enroll:hover { background: #287b3e; }
-.landing-page #reviews { background: #f7faf6; padding: 70px 0; }.landing-page #reviews h2, .landing-page #enroll h2 { font-size: 32px; }.landing-page #reviews h3 { font-size: 21px; }.landing-page #reviews .text-lg { font-size: 14px; }.landing-page #reviews .mb-16 { margin-bottom: 36px; }
+.landing-page #reviews { background: #f7faf6; padding: 70px 0; }.landing-page #reviews h2 { font-size: 32px; }.landing-page #reviews h3 { font-size: 21px; }.landing-page #reviews .text-lg { font-size: 14px; }.landing-page #reviews .mb-16 { margin-bottom: 36px; }
 .landing-page .card { border: 1px solid #e4ece3; border-radius: 7px; background: white; box-shadow: 0 5px 22px #19382608; }
 .landing-page #reviews { padding: clamp(52px, 7vw, 88px) 0; background: #f8faf8; }
 .landing-page #reviews > div > div:first-child { margin-bottom: 42px; }
@@ -169,32 +169,22 @@
 .landing-page #reviews fieldset button:focus-visible { outline: 2px solid #258a43; outline-offset: 2px; }
 @media (max-width: 1023px) { .landing-page #reviews .review-form-panel { position: static; } }
 @media (max-width: 640px) { .landing-page #reviews { padding: 52px 0; }.landing-page #reviews > div > div:first-child { margin-bottom: 30px; }.landing-page #reviews .grid { gap: 16px; }.landing-page #reviews .reviews-panel, .landing-page #reviews .review-form-panel { padding: 18px; }.landing-page #reviews .review-item { padding: 15px; } }
-.landing-page #enroll { background: white; padding: 70px 0; }.landing-page #enroll > div { max-width: 760px; }.landing-page #enroll .card { padding: 30px; }.landing-page input, .landing-page textarea { border-radius: 4px; }
-.landing-page #enroll { padding: clamp(54px, 7vw, 82px) 0; background: #f8faf8; border-color: #edf1ed; }
-.landing-page #enroll > div { max-width: 760px; }
-.landing-page #enroll .text-center { margin-bottom: 34px; }
-.landing-page #enroll h2 { letter-spacing: -.045em; margin-bottom: 10px; }
-.landing-page #enroll .enrollment-card { padding: clamp(20px, 3vw, 32px); border: 1px solid #e6ebe6; border-radius: 14px; box-shadow: 0 8px 30px rgba(16, 35, 20, .045); }
-.landing-page #enroll form { gap: 20px; }
+.landing-page input, .landing-page textarea { border-radius: 4px; }
+.landing-page .enrollment-card { padding: clamp(20px, 3vw, 32px); border: 1px solid #e6ebe6; border-radius: 14px; box-shadow: 0 8px 30px rgba(16, 35, 20, .12); }
+.landing-page .enrollment-card form { gap: 20px; }
 .enrollment-step-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .enrollment-step-number { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #eff7f0; color: #348544; font-size: 11px; font-weight: 700; }
-.landing-page #enroll .course-choice { min-width: 0; border: 0; padding: 0; margin: 0; }
-.landing-page #enroll .course-choice > .grid { gap: 10px; }
-.landing-page #enroll .course-choice button { height: 100%; min-height: 112px; padding: 16px; border-radius: 10px; border-color: #e5ebe5; background: #fff; }
-.landing-page #enroll .course-choice button[aria-pressed="true"] { border-color: #39a255; background: #f4faf5; box-shadow: inset 0 0 0 1px #39a255; }
-.landing-page #enroll .course-choice button:hover { border-color: #a6d5b0; }
-.landing-page #enroll .course-choice button > div:first-child { align-items: flex-start; }
-.landing-page #enroll .course-choice button > div:first-child > div:first-child { line-height: 1.45; }
-.landing-page #enroll .enrollment-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 18px; border: 1px solid #e5ebe5; border-radius: 10px; background: #f8faf8; }
-.landing-page #enroll input { min-height: 50px; border-radius: 8px; border-color: #e0e7e0; font-size: 14px; }
-.landing-page #enroll input:focus { border-color: #39a255; box-shadow: 0 0 0 3px rgba(57, 162, 85, .12); }
-.landing-page #enroll .btn-primary { min-height: 50px; border-radius: 8px; font-weight: 600; }
-.landing-page #enroll button:focus-visible { outline: 2px solid #24763b; outline-offset: 3px; }
-@media (max-width: 640px) { .landing-page #enroll { padding: 48px 0; }.landing-page #enroll .text-center { margin-bottom: 26px; }.landing-page #enroll .enrollment-card { padding: 18px; }.landing-page #enroll .course-choice button { min-height: 100px; padding: 14px; }.landing-page #enroll .enrollment-summary { padding: 14px; } }
+.landing-page .enrollment-card .course-choice { min-width: 0; border: 0; padding: 0; margin: 0; }
+.landing-page .enrollment-card .enrollment-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 18px; border: 1px solid #e5ebe5; border-radius: 10px; background: #f8faf8; }
+.landing-page .enrollment-card input { min-height: 50px; border-radius: 8px; border-color: #e0e7e0; font-size: 14px; }
+.landing-page .enrollment-card input:focus { border-color: #39a255; box-shadow: 0 0 0 3px rgba(57, 162, 85, .12); }
+.landing-page .enrollment-card .btn-primary { min-height: 50px; border-radius: 8px; font-weight: 600; }
+.landing-page .enrollment-card button:focus-visible { outline: 2px solid #24763b; outline-offset: 3px; }
+@media (max-width: 640px) { .landing-page .enrollment-card { padding: 18px; }.landing-page .enrollment-card .enrollment-summary { padding: 14px; } }
 .academy-footer { background: #f4f8f2; border-top: 1px solid #e2e9df; }.academy-footer p, .academy-footer li { font-size: 12px; }.academy-footer h4 { font-size: 14px; }
 .landing-page section[id] { scroll-margin-top: 90px; }.landing-page a:focus-visible, .landing-page button:focus-visible { outline: 2px solid #1c733e; outline-offset: 4px; }
 @media (max-width: 1000px) { .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.course-image { height: 210px; }.about-layout { gap: 40px; }.feature-strip { grid-template-columns: repeat(2, 1fr); }.hero-copy h1 { font-size: 36px; } }
-@media (max-width: 640px) { .academy-container { width: calc(100% - 36px); }.academy-announcement { font-size: 9px; }.academy-nav > div:first-child { height: 66px; }.hero-layout { grid-template-columns: 1fr; gap: 0; }.hero-copy { padding: 40px 0 10px; }.hero-copy h1 { max-width: 370px; font-size: 37px; }.hero-photo { height: 290px; }.hero-note { line-height: 1.6; }.feature-strip { padding: 20px 15px; gap: 18px 12px; margin-top: -10px; }.feature-icon { width: 36px; height: 36px; }.feature-item { gap: 8px; }.feature-item h2 { font-size: 11px; }.feature-item p { font-size: 9px; }.about-layout { grid-template-columns: 1fr; gap: 30px; }.academy-about { padding: 40px 0 50px; }.about-photo { height: 340px; }.student-badge { width: 105px; height: 105px; left: 10px; }.about-copy h2 { font-size: 31px; }.learning-banner { padding: 65px 16px; }.learning-banner h2 { font-size: 26px; }.course-grid { grid-template-columns: 1fr; }.course-image { height: 220px; }.academy-courses { padding: 45px 0; }.courses-heading h2 { font-size: 25px; }.courses-heading .btn-primary { padding: 10px 12px; font-size: 11px; }.landing-page #reviews h2, .landing-page #enroll h2 { font-size: 28px; }.landing-page #enroll .card { padding: 20px; } }
+@media (max-width: 640px) { .academy-container { width: calc(100% - 36px); }.academy-announcement { font-size: 9px; }.academy-nav > div:first-child { height: 66px; }.hero-layout { grid-template-columns: 1fr; gap: 0; }.hero-copy { padding: 40px 0 10px; }.hero-copy h1 { max-width: 370px; font-size: 37px; }.hero-photo { height: 290px; }.hero-note { line-height: 1.6; }.feature-strip { padding: 20px 15px; gap: 18px 12px; margin-top: -10px; }.feature-icon { width: 36px; height: 36px; }.feature-item { gap: 8px; }.feature-item h2 { font-size: 11px; }.feature-item p { font-size: 9px; }.about-layout { grid-template-columns: 1fr; gap: 30px; }.academy-about { padding: 40px 0 50px; }.about-photo { height: 340px; }.student-badge { width: 105px; height: 105px; left: 10px; }.about-copy h2 { font-size: 31px; }.learning-banner { padding: 65px 16px; }.learning-banner h2 { font-size: 26px; }.course-grid { grid-template-columns: 1fr; }.course-image { height: 220px; }.academy-courses { padding: 45px 0; }.courses-heading h2 { font-size: 25px; }.courses-heading .btn-primary { padding: 10px 12px; font-size: 11px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; }.landing-page *, .landing-page *::before, .landing-page *::after { animation: none !important; transition: none !important; } }
 
 @media (min-width: 1001px) { .course-grid-two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 540px; margin-inline: auto; } }

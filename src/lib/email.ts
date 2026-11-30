@@ -143,7 +143,7 @@ export async function sendPaymentFailedEmail(email: string, name: string, reason
         <p>Hi ${name},</p>
         <p>Your M-Pesa payment was not completed${reason ? `: <em>${reason}</em>` : '.'}.</p>
         <p>Please try again or contact us at <a href="mailto:${process.env.SUPPORT_EMAIL}">${process.env.SUPPORT_EMAIL}</a></p>
-        <a href="${process.env.NEXT_PUBLIC_APP_URL}/#enroll" 
+        <a href="${process.env.NEXT_PUBLIC_APP_URL}/#courses"
            style="display:inline-block;background:#e8820f;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;margin-top:16px;">
           Try Again
         </a>

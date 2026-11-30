@@ -28,9 +28,7 @@ export default async function HomePage() {
       <LearningBanner />
       <CoursesSection courses={courses} />
       <TestimonialsSection />
-      <Suspense fallback={<div />}>{/* Enrollment uses client hooks (search params) */}
-        <EnrollmentSection courses={courses} />
-      </Suspense>
+      <EnrollmentSection courses={courses} />
       <FooterSection />
     </main>
     </EnrollmentFlowProvider>
