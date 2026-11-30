@@ -7,14 +7,25 @@ const supabase = createClient(
 )
 
 const successStatuses = new Set(['success', 'successful', 'completed', 'paid'])
-const failureStatuses = new Set(['failed', 'cancelled', 'reversed'])
+const failureStatuses = new Set([
+  'failed',
+  'cancelled',
+  'canceled',
+  'cancelled_by_user',
+  'canceled_by_user',
+  'reversed',
+  'expired',
+  'declined',
+  'rejected',
+  'timeout',
+])
 
 function isPayHeroSuccess(status: unknown) {
   return successStatuses.has(String(status || '').toLowerCase())
 }
 
 function isPayHeroFailure(status: unknown) {
-  return failureStatuses.has(String(status || '').toLowerCase())
+  return failureStatuses.has(String(status || '').trim().toLowerCase().replace(/[\s-]+/g, '_'))
 }
 
 function getSecret(request: Request, url: URL) {
@@ -40,8 +51,13 @@ serve(async (request) => {
 
   try {
     const payload = await request.json()
-    const externalReference = String(payload.external_reference || '')
-    const providerReference = String(payload.reference || payload.payment_id || payload.id || '')
+    const callbackData = payload.response && typeof payload.response === 'object'
+      ? payload.response
+      : payload
+    const externalReference = String(callbackData.external_reference || callbackData.ExternalReference || '')
+    const providerReference = String(
+      callbackData.reference || callbackData.payment_id || callbackData.id || callbackData.CheckoutRequestID || ''
+    )
 
     if (!externalReference && !providerReference) {
       return new Response(JSON.stringify({ received: true, ignored: 'Missing payment reference' }), {
@@ -65,18 +81,18 @@ serve(async (request) => {
       })
     }
 
-    const status = String(payload.status || '').toLowerCase()
+    const status = String(callbackData.status || callbackData.Status || '').trim().toLowerCase()
+    const resultCode = callbackData.ResultCode === undefined ? undefined : Number(callbackData.ResultCode)
     const transactionId = String(
-      payload.receipt_number || payload.mpesa_receipt || payload.transaction_id || providerReference,
+      callbackData.receipt_number || callbackData.mpesa_receipt || callbackData.transaction_id || callbackData.MpesaReceiptNumber || providerReference,
     )
 
-    if (isPayHeroSuccess(status)) {
+    if (isPayHeroSuccess(status) || resultCode === 0) {
       if (payment.status !== 'completed') {
         const { error: paymentUpdateError } = await supabase
           .from('payments')
           .update({
             status: 'completed',
-            checkout_request_id: providerReference || null,
             transaction_id: transactionId,
             mpesa_receipt: transactionId,
             metadata: { ...payment.metadata, provider: 'payhero', rawWebhook: payload },
@@ -98,11 +114,13 @@ serve(async (request) => {
         .eq('course_id', payment.course_id)
 
       if (enrollmentError) throw enrollmentError
-    } else if (isPayHeroFailure(status)) {
-      const failureReason = String(payload.failure_reason || payload.message || status)
+    } else if (isPayHeroFailure(status) || (resultCode !== undefined && Number.isFinite(resultCode) && resultCode !== 0)) {
+      const failureReason = String(callbackData.failure_reason || callbackData.message || callbackData.ResultDesc || status || 'Payment failed')
+      const normalizedStatus = status.replace(/[\s-]+/g, '_')
+      const isCancelled = normalizedStatus.includes('cancel') || /cancel(l)?ed/i.test(failureReason)
       const { error: paymentUpdateError } = await supabase
         .from('payments')
-        .update({ status: 'failed', failure_reason: failureReason })
+        .update({ status: isCancelled ? 'cancelled' : 'failed', failure_reason: failureReason })
         .eq('id', payment.id)
 
       if (paymentUpdateError) throw paymentUpdateError

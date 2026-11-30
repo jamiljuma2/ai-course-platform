@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { Smartphone, Loader2, CheckCircle2, XCircle, ArrowRight, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getCourseOption } from '@/lib/course-options'
@@ -19,10 +19,22 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
   const [checkoutRequestId, setCheckoutRequestId] = useState('')
   const [receiptNo, setReceiptNo] = useState('')
   const [pollCount, setPollCount] = useState(0)
+  const [failureReason, setFailureReason] = useState('')
+  const previousCourseSlugRef = useRef(selectedCourseSlug)
   const selectedCourse = getCourseOption(selectedCourseSlug, courses)
 
   const [form, setForm] = useState({ name: '', email: '', phone: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    if (previousCourseSlugRef.current === selectedCourseSlug) return
+    previousCourseSlugRef.current = selectedCourseSlug
+    setStep('form')
+    setCheckoutRequestId('')
+    setReceiptNo('')
+    setFailureReason('')
+    setPollCount(0)
+  }, [selectedCourseSlug])
 
   const validate = () => {
     const e: Record<string, string> = {}
@@ -39,6 +51,7 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
     if (!validate()) return
 
     setLoading(true)
+    setFailureReason('')
     try {
       const courseForPayment = selectedCourse
 
@@ -81,8 +94,10 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
 
       if (data.status === 'completed') {
         setReceiptNo(data.receipt || data.transactionId || '')
+        setFailureReason('')
         setStep('success')
       } else if (data.status === 'failed' || data.status === 'cancelled') {
+        setFailureReason(data.failureReason || 'The payment was cancelled or declined.')
         setStep('failed')
       } else {
         // Still pending
@@ -293,10 +308,10 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
               </div>
               <h3 id="payment-status-title" className="text-xl font-bold text-dark-900 mb-2">Payment Not Completed</h3>
               <p className="text-dark-600 mb-6">
-                The payment was cancelled or timed out. Please try again. Make sure you have sufficient M-Pesa balance.
+                {failureReason || 'The payment was cancelled or timed out.'} Please try again when you are ready.
               </p>
               <button
-                onClick={() => { setStep('form'); setErrors({}) }}
+                onClick={() => { setStep('form'); setErrors({}); setFailureReason('') }}
                 className="btn-primary w-full"
               >
                 Try Again

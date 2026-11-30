@@ -17,16 +17,37 @@ export const dynamic = 'force-dynamic'
 function isPayHeroPayload(payload: unknown): payload is Record<string, unknown> {
   if (!payload || typeof payload !== 'object') return false
   const body = payload as Record<string, unknown>
+  const response = body.response && typeof body.response === 'object'
+    ? body.response as Record<string, unknown>
+    : null
   return Boolean(
     body.external_reference ||
     body.payment_id ||
     body.reference ||
-    body.provider === 'm-pesa'
+    body.provider === 'm-pesa' ||
+    response?.ExternalReference ||
+    response?.CheckoutRequestID
   ) && !body.Body
 }
 
 function isSuccessfulPayHeroStatus(status: unknown) {
-  return ['success', 'successful', 'completed', 'paid'].includes(String(status).toLowerCase())
+  return ['success', 'successful', 'completed', 'paid'].includes(String(status).trim().toLowerCase())
+}
+
+function isFailedPayHeroStatus(status: unknown) {
+  const normalized = String(status).trim().toLowerCase().replace(/[\s-]+/g, '_')
+  return [
+    'failed',
+    'cancelled',
+    'canceled',
+    'cancelled_by_user',
+    'canceled_by_user',
+    'reversed',
+    'expired',
+    'declined',
+    'rejected',
+    'timeout',
+  ].includes(normalized)
 }
 
 export async function POST(req: NextRequest) {
@@ -38,11 +59,16 @@ export async function POST(req: NextRequest) {
 
     if (isPayHeroPayload(parsedBody)) {
       const supabase = createAdminServerClient()
-      const externalReference = String(parsedBody.external_reference || '')
-      const reference = String(parsedBody.reference || parsedBody.payment_id || '')
+      const callbackData = parsedBody.response && typeof parsedBody.response === 'object'
+        ? parsedBody.response as Record<string, unknown>
+        : parsedBody
+      const externalReference = String(callbackData.external_reference || callbackData.ExternalReference || '')
+      const reference = String(
+        callbackData.reference || callbackData.payment_id || callbackData.CheckoutRequestID || callbackData.checkout_request_id || ''
+      )
       const paymentQuery = supabase
         .from('payments')
-        .select('id, user_id, course_id, amount, metadata')
+        .select('id, user_id, course_id, amount, metadata, status')
 
       const { data: payment, error: paymentError } = externalReference
         ? await paymentQuery.eq('id', externalReference).maybeSingle()
@@ -53,17 +79,17 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ received: true })
       }
 
-      const status = String(parsedBody.status || '').toLowerCase()
+      const status = String(callbackData.status || callbackData.Status || '').trim().toLowerCase()
+      const resultCode = callbackData.ResultCode === undefined ? undefined : Number(callbackData.ResultCode)
       const transactionId = String(
-        parsedBody.receipt_number || parsedBody.mpesa_receipt || parsedBody.transaction_id || reference
+        callbackData.receipt_number || callbackData.mpesa_receipt || callbackData.transaction_id || callbackData.MpesaReceiptNumber || reference
       )
-      const amount = parsedBody.amount || payment.amount
-      const phone = parsedBody.phone_number || parsedBody.phone || ''
+      const amount = callbackData.amount || callbackData.Amount || payment.amount
+      const phone = callbackData.phone_number || callbackData.phone || callbackData.Phone || ''
 
-      if (isSuccessfulPayHeroStatus(status)) {
+      if (isSuccessfulPayHeroStatus(status) || resultCode === 0) {
         await supabase.from('payments').update({
           status: 'completed',
-          checkout_request_id: reference || null,
           transaction_id: transactionId,
           mpesa_receipt: transactionId,
           metadata: { ...payment.metadata, rawWebhook: parsedBody, provider: 'payhero' },
@@ -89,13 +115,16 @@ export async function POST(req: NextRequest) {
           `New Enrollment: ${user?.name}`,
           `User: ${user?.name} (${user?.email})\nPhone: ${phone}\nAmount: KES ${amount}\nReceipt: ${transactionId}\nCourse: ${course?.title}`
         ).catch(() => {})
-      } else if (['failed', 'cancelled', 'reversed'].includes(status)) {
-        const failureReason = String(parsedBody.failure_reason || parsedBody.message || status)
-        await supabase.from('payments').update({ status: 'failed', failure_reason: failureReason }).eq('id', payment.id)
+      } else if (isFailedPayHeroStatus(status) || (resultCode !== undefined && Number.isFinite(resultCode) && resultCode !== 0)) {
+        const failureReason = String(callbackData.failure_reason || callbackData.message || callbackData.ResultDesc || status || 'Payment failed')
+        const isCancelled = /cancel(l)?ed/i.test(status) || /cancel(l)?ed/i.test(failureReason)
+        await supabase.from('payments').update({ status: isCancelled ? 'cancelled' : 'failed', failure_reason: failureReason }).eq('id', payment.id)
         await supabase.from('enrollments').update({ payment_status: 'failed' }).eq('user_id', payment.user_id).eq('course_id', payment.course_id)
 
-        const { data: user } = await supabase.from('users').select('email, name').eq('id', payment.user_id).single()
-        if (user) await sendPaymentFailedEmail(user.email, user.name, failureReason).catch(() => {})
+        if (payment.status !== 'failed') {
+          const { data: user } = await supabase.from('users').select('email, name').eq('id', payment.user_id).single()
+          if (user) await sendPaymentFailedEmail(user.email, user.name, failureReason).catch(() => {})
+        }
       }
 
       return NextResponse.json({ received: true })

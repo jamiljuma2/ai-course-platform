@@ -34,6 +34,32 @@ function hasPayHeroConfig() {
   )
 }
 
+export function isPayHeroConfigured() {
+  return hasPayHeroConfig()
+}
+
+function getPayHeroAuthorization() {
+  const authToken = process.env.PAYHERO_AUTH_TOKEN?.replace(/^Basic\s+/i, '').trim()
+  const credentials = authToken || Buffer.from(
+    `${process.env.PAYHERO_USERNAME}:${process.env.PAYHERO_PASSWORD}`
+  ).toString('base64')
+
+  return `Basic ${credentials}`
+}
+
+export async function queryPayHeroTransactionStatus(reference: string) {
+  const response = await axios.get(
+    process.env.PAYHERO_STATUS_API_URL || 'https://backend.payhero.co.ke/api/v2/transaction-status',
+    {
+      params: { reference },
+      headers: { Authorization: getPayHeroAuthorization() },
+      timeout: 8000,
+    }
+  )
+
+  return response.data as Record<string, unknown>
+}
+
 // Generate OAuth access token
 async function getAccessToken(): Promise<string> {
   const credentials = Buffer.from(
@@ -167,7 +193,7 @@ async function initiatePayHeroSTKPush(
     throw new Error('Invalid Kenyan phone number. Use format: 07XXXXXXXX or 01XXXXXXXX')
   }
 
-  const credentials = `Basic ${Buffer.from(`${process.env.PAYHERO_USERNAME}:${process.env.PAYHERO_PASSWORD}`).toString('base64')}`
+  const authorization = getPayHeroAuthorization()
 
   const callbackUrl = getCallbackUrl()
   if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(callbackUrl)) {
@@ -192,7 +218,7 @@ async function initiatePayHeroSTKPush(
       payload,
       {
         headers: {
-          Authorization: credentials,
+          Authorization: authorization,
           'Content-Type': 'application/json',
         },
       }
