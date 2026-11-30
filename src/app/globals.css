@@ -145,7 +145,7 @@
 .course-body { padding: 15px; }.course-category { text-transform: uppercase; color: #389b50; font-size: 9px; letter-spacing: .08em; margin-bottom: 8px; }.course-body h3 { font-size: 17px; line-height: 1.3; }.course-description { color: #7c827c; font-size: 11px; line-height: 1.55; margin: 10px 0; }
 .course-stars { display: flex; align-items: center; gap: 2px; color: #389b50; margin: 12px 0; }.course-stars span { margin-left: 4px; font-size: 9px; color: #818781; }
 .course-meta { border-top: 1px solid #edf0ed; padding-top: 12px; display: grid; gap: 6px; font-size: 10px; color: #7c827c; }.course-meta span { display: flex; align-items: center; gap: 7px; }.course-meta svg { color: #389b50; }
-.course-enroll { display: flex; align-items: center; justify-content: center; gap: 8px; background: #389b50; color: white; margin-top: 16px; padding: 9px; font-size: 11px; border-radius: 2px; }.course-enroll:hover { background: #287b3e; }
+.course-enroll { display: flex; align-items: center; justify-content: center; gap: 8px; background: #389b50; color: white; margin-top: 16px; padding: 9px; font-size: 11px; border-radius: 2px; text-decoration: none; cursor: pointer; }.course-enroll:hover { background: #287b3e; }
 .landing-page #reviews { background: #f7faf6; padding: 70px 0; }.landing-page #reviews h2, .landing-page #enroll h2 { font-size: 32px; }.landing-page #reviews h3 { font-size: 21px; }.landing-page #reviews .text-lg { font-size: 14px; }.landing-page #reviews .mb-16 { margin-bottom: 36px; }
 .landing-page .card { border: 1px solid #e4ece3; border-radius: 7px; background: white; box-shadow: 0 5px 22px #19382608; }
 .landing-page #reviews { padding: clamp(52px, 7vw, 88px) 0; background: #f8faf8; }

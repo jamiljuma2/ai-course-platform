@@ -1,10 +1,10 @@
 'use client'
-import { useState, useEffect, useCallback, useRef } from 'react'
-import { useSearchParams } from 'next/navigation'
-import { Smartphone, Loader2, CheckCircle2, XCircle, ArrowRight } from 'lucide-react'
+import { useState, useEffect, useCallback } from 'react'
+import { Smartphone, Loader2, CheckCircle2, XCircle, ArrowRight, X } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { COURSE_OPTIONS, getCourseOption } from '@/lib/course-options'
+import { getCourseOption } from '@/lib/course-options'
 import type { CourseOption } from '@/lib/course-options'
+import { useEnrollmentFlow } from '@/components/landing/EnrollmentFlowContext'
 
 type Step = 'form' | 'pending' | 'success' | 'failed'
 
@@ -13,33 +13,16 @@ interface EnrollmentSectionProps {
 }
 
 export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
-  const searchParams = useSearchParams()
-  const requestedCourseSlug = getCourseOption(searchParams.get('course'), courses).slug
+  const { selectedCourseSlug, isOpen, closeEnrollment } = useEnrollmentFlow()
   const [step, setStep] = useState<Step>('form')
   const [loading, setLoading] = useState(false)
   const [checkoutRequestId, setCheckoutRequestId] = useState('')
   const [receiptNo, setReceiptNo] = useState('')
   const [pollCount, setPollCount] = useState(0)
-  const [selectedCourseSlug, setSelectedCourseSlug] = useState(requestedCourseSlug)
-  const selectedCourseSlugRef = useRef(requestedCourseSlug)
+  const selectedCourse = getCourseOption(selectedCourseSlug, courses)
 
   const [form, setForm] = useState({ name: '', email: '', phone: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
-
-  const selectedCourse = getCourseOption(selectedCourseSlug, courses)
-
-  // Next.js can preserve this client component during navigation between course CTAs.
-  // Keep the selected course in sync with the latest ?course= value in that case.
-  useEffect(() => {
-    if (requestedCourseSlug === selectedCourseSlugRef.current) return
-
-    selectedCourseSlugRef.current = requestedCourseSlug
-    setSelectedCourseSlug(requestedCourseSlug)
-    setStep('form')
-    setCheckoutRequestId('')
-    setReceiptNo('')
-    setPollCount(0)
-  }, [requestedCourseSlug])
 
   const validate = () => {
     const e: Record<string, string> = {}
@@ -57,8 +40,7 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
 
     setLoading(true)
     try {
-      const courseSlug = selectedCourseSlugRef.current
-      const courseForPayment = getCourseOption(courseSlug, courses)
+      const courseForPayment = selectedCourse
 
       const res = await fetch('/api/mpesa/initiate', {
         method: 'POST',
@@ -126,15 +108,6 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
       errors[field] ? 'border-red-500' : 'border-brand-100 hover:border-brand-300 focus:border-brand-500'
     }`
 
-  const selectCourse = (slug: string) => {
-    selectedCourseSlugRef.current = slug
-    setSelectedCourseSlug(slug)
-    setStep('form')
-    setCheckoutRequestId('')
-    setReceiptNo('')
-    setPollCount(0)
-  }
-
   return (
     <section id="enroll" className="py-20 bg-brand-50/60 border-y border-brand-50">
       <div className="max-w-xl mx-auto px-4 sm:px-6">
@@ -144,45 +117,40 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
           <p className="text-dark-600">Pay with M-Pesa — no card or account needed</p>
         </div>
 
-        {step !== 'form' && <div aria-hidden="true" className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm" />}
+        {(isOpen || step !== 'form') && <div aria-hidden="true" className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm" />}
         <div
-          role={step === 'form' ? undefined : 'dialog'}
-          aria-modal={step === 'form' ? undefined : true}
-          aria-labelledby={step === 'form' ? undefined : 'payment-status-title'}
-          className={`card enrollment-card ${step === 'form' ? '' : 'fixed left-1/2 top-1/2 z-[100] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 max-h-[calc(100dvh-2rem)] overflow-y-auto'}`}
+          role={isOpen || step !== 'form' ? 'dialog' : undefined}
+          aria-modal={isOpen || step !== 'form' ? true : undefined}
+          aria-hidden={loading}
+          aria-labelledby={step === 'form' ? 'enrollment-title' : 'payment-status-title'}
+          className={`card enrollment-card ${isOpen || step !== 'form' ? 'fixed left-1/2 top-1/2 z-[100] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 max-h-[calc(100dvh-2rem)] overflow-y-auto' : ''}`}
         >
           {/* --- FORM STEP --- */}
           {step === 'form' && (
             <form onSubmit={handleSubmit} className="space-y-5">
+              {isOpen && (
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="section-label mb-1">Course enrollment</p>
+                    <h2 id="enrollment-title" className="text-xl font-bold text-dark-900">Complete your payment</h2>
+                  </div>
+                  <button type="button" onClick={closeEnrollment} disabled={loading} aria-label="Close enrollment" className="p-2 -mr-2 -mt-2 text-dark-500 hover:text-dark-900 disabled:cursor-not-allowed disabled:opacity-50">
+                    <X size={20} />
+                  </button>
+                </div>
+              )}
               <fieldset className="course-choice">
                 <div className="enrollment-step-heading">
                   <span className="enrollment-step-number">01</span>
-                  <legend className="block text-sm font-semibold text-dark-900">Choose your course</legend>
+                  <legend className="block text-sm font-semibold text-dark-900">Course to pay for</legend>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {courses.map(course => {
-                    const active = course.slug === selectedCourse.slug
-                    return (
-                      <button
-                        key={course.slug}
-                        type="button"
-                        onClick={() => selectCourse(course.slug)}
-                        aria-pressed={active}
-                        className={`text-left rounded-xl border p-4 transition-all ${
-                          active
-                            ? 'border-brand-500 bg-brand-50 shadow-sm'
-                            : 'border-brand-100 bg-white hover:border-brand-300'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-3 mb-2">
-                          <div className="font-semibold text-dark-900 text-sm">{course.title}</div>
-                          <div className="text-brand-700 font-bold text-sm">KES {course.priceKes.toLocaleString()}</div>
-                        </div>
-                        <p className="text-xs text-dark-500 leading-relaxed">{course.description}</p>
-                        <div className="text-xs text-dark-500 mt-2">{course.duration}</div>
-                      </button>
-                    )
-                  })}
+                <div className="rounded-xl border border-brand-500 bg-brand-50 p-4" aria-live="polite">
+                  <div className="flex items-start justify-between gap-3 mb-2">
+                    <div className="font-semibold text-dark-900 text-sm">{selectedCourse.title}</div>
+                    <div className="shrink-0 text-brand-700 font-bold text-sm">KES {selectedCourse.priceKes.toLocaleString()}</div>
+                  </div>
+                  <p className="text-xs text-dark-500 leading-relaxed">{selectedCourse.description}</p>
+                  <div className="text-xs text-dark-500 mt-2">{selectedCourse.duration}</div>
                 </div>
               </fieldset>
 
@@ -336,6 +304,30 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
             </div>
           )}
         </div>
+        {loading && (
+          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-dark-900/55 p-4 backdrop-blur-sm animate-fade-in">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="payment-loading-title"
+              aria-describedby="payment-loading-description"
+              aria-busy="true"
+              className="w-full max-w-sm rounded-2xl border border-brand-100 bg-white p-7 text-center shadow-2xl animate-fade-up"
+            >
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+                <Loader2 size={28} className="animate-spin" aria-hidden="true" />
+              </div>
+              <h2 id="payment-loading-title" className="text-lg font-bold text-dark-900">Connecting to M-Pesa</h2>
+              <p id="payment-loading-description" className="mt-2 text-sm leading-relaxed text-dark-500">
+                Please wait while we prepare your secure payment prompt.
+              </p>
+              <div className="mt-5 flex items-center justify-center gap-2 text-xs font-medium text-brand-700" role="status" aria-live="polite">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500" />
+                This usually takes a few seconds
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   )
