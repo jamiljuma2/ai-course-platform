@@ -144,7 +144,13 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
           <p className="text-dark-600">Pay with M-Pesa — no card or account needed</p>
         </div>
 
-        <div className="card enrollment-card">
+        {step !== 'form' && <div aria-hidden="true" className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm" />}
+        <div
+          role={step === 'form' ? undefined : 'dialog'}
+          aria-modal={step === 'form' ? undefined : true}
+          aria-labelledby={step === 'form' ? undefined : 'payment-status-title'}
+          className={`card enrollment-card ${step === 'form' ? '' : 'fixed left-1/2 top-1/2 z-[100] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 max-h-[calc(100dvh-2rem)] overflow-y-auto'}`}
+        >
           {/* --- FORM STEP --- */}
           {step === 'form' && (
             <form onSubmit={handleSubmit} className="space-y-5">
@@ -265,7 +271,7 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
               <div className="w-20 h-20 rounded-full bg-brand-50 border-2 border-brand-200 flex items-center justify-center mx-auto mb-6 animate-pulse-slow">
                 <Smartphone size={32} className="text-brand-600" />
               </div>
-              <h3 className="text-xl font-bold text-dark-900 mb-2">Check Your Phone</h3>
+              <h3 id="payment-status-title" className="text-xl font-bold text-dark-900 mb-2">Check Your Phone</h3>
               <p className="text-dark-600 mb-6">
                 An M-Pesa prompt has been sent to{' '}
                 <span className="text-dark-900 font-medium">{form.phone}</span>.
@@ -295,7 +301,7 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
               <div className="w-20 h-20 rounded-full bg-brand-50 border-2 border-brand-200 flex items-center justify-center mx-auto mb-6">
                 <CheckCircle2 size={36} className="text-brand-600" />
               </div>
-              <h3 className="text-2xl font-bold text-dark-900 mb-2">Payment Confirmed! 🎉</h3>
+              <h3 id="payment-status-title" className="text-2xl font-bold text-dark-900 mb-2">Payment Confirmed! 🎉</h3>
               {receiptNo && (
                 <div className="text-dark-500 text-sm mb-4">
                   Receipt: <span className="font-mono text-dark-900">{receiptNo}</span>
@@ -317,7 +323,7 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
               <div className="w-20 h-20 rounded-full bg-red-500/10 border-2 border-red-500/30 flex items-center justify-center mx-auto mb-6">
                 <XCircle size={36} className="text-red-400" />
               </div>
-              <h3 className="text-xl font-bold text-dark-900 mb-2">Payment Not Completed</h3>
+              <h3 id="payment-status-title" className="text-xl font-bold text-dark-900 mb-2">Payment Not Completed</h3>
               <p className="text-dark-600 mb-6">
                 The payment was cancelled or timed out. Please try again. Make sure you have sufficient M-Pesa balance.
               </p>

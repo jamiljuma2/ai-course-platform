@@ -167,12 +167,7 @@ async function initiatePayHeroSTKPush(
     throw new Error('Invalid Kenyan phone number. Use format: 07XXXXXXXX or 01XXXXXXXX')
   }
 
-  const configuredToken = process.env.PAYHERO_AUTH_TOKEN?.trim()
-  const credentials = configuredToken
-    ? /^(Basic|Bearer)\s/i.test(configuredToken)
-      ? configuredToken
-      : `Basic ${configuredToken}`
-    : `Basic ${Buffer.from(`${process.env.PAYHERO_USERNAME}:${process.env.PAYHERO_PASSWORD}`).toString('base64')}`
+  const credentials = `Basic ${Buffer.from(`${process.env.PAYHERO_USERNAME}:${process.env.PAYHERO_PASSWORD}`).toString('base64')}`
 
   const callbackUrl = getCallbackUrl()
   if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(callbackUrl)) {

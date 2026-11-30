@@ -84,13 +84,13 @@ npm install
 ### 3. PayHero Setup
 
 1. Create a PayHero account and create an M-Pesa payment channel.
-2. Copy the channel ID and API credentials from the PayHero dashboard.
+2. Copy the channel ID and API credentials from the PayHero dashboard. Set `PAYHERO_CHANNEL_ID`, `PAYHERO_USERNAME`, and `PAYHERO_PASSWORD` in `.env.local`.
 3. Deploy the Supabase webhook function:
        ```bash
        supabase functions deploy payhero-webhook --no-verify-jwt
        supabase secrets set PAYHERO_WEBHOOK_SECRET="replace-with-a-long-random-secret"
        ```
-4. Set `PAYHERO_CALLBACK_URL` to the Supabase function URL, including the same secret:
+4. The callback URL is built from `NEXT_PUBLIC_SUPABASE_URL` and `PAYHERO_WEBHOOK_SECRET`. Set that resulting URL as the callback URL in PayHero:
        `https://your-project-ref.supabase.co/functions/v1/payhero-webhook?secret=replace-with-a-long-random-secret`
 
 ### 4. Resend Email Setup
@@ -112,9 +112,8 @@ Required variables:
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `PAYHERO_CHANNEL_ID`
-- `PAYHERO_AUTH_TOKEN` (or `PAYHERO_USERNAME` and `PAYHERO_PASSWORD`)
-- `PAYHERO_API_URL` (optional; defaults to `https://backend.payhero.co.ke/api/v2/payments`)
-- `PAYHERO_CALLBACK_URL` (Supabase Edge Function URL)
+- `PAYHERO_USERNAME`
+- `PAYHERO_PASSWORD`
 - `PAYHERO_WEBHOOK_SECRET` (same secret configured in Supabase)
 - `RESEND_API_KEY`
 - `EMAIL_FROM`
@@ -142,7 +141,7 @@ vercel --prod
 
 Then add all environment variables in Vercel Dashboard → Project → Settings → Environment Variables.
 
-**Important**: After deploying the Supabase function, configure the same callback URL in PayHero and `.env.local`:
+**Important**: After deploying the Supabase function, configure its callback URL in PayHero. The app builds it from `NEXT_PUBLIC_SUPABASE_URL` and `PAYHERO_WEBHOOK_SECRET`:
 ```
 https://your-project-ref.supabase.co/functions/v1/payhero-webhook?secret=replace-with-a-long-random-secret
 ```
