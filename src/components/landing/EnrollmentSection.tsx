@@ -26,6 +26,15 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
   const [form, setForm] = useState({ name: '', email: '', phone: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
 
+  // Accept Kenyan mobile numbers in local (07/01), country-code (254/+254),
+  // or national (7/1) form and send the provider one canonical format.
+  const normalizeKenyanPhone = (value: string) => {
+    let digits = value.replace(/\D/g, '')
+    if (digits.startsWith('0')) digits = `254${digits.slice(1)}`
+    else if (digits.startsWith('7') || digits.startsWith('1')) digits = `254${digits}`
+    return /^254[17]\d{8}$/.test(digits) ? digits : null
+  }
+
   useEffect(() => {
     if (previousCourseSlugRef.current === selectedCourseSlug) return
     previousCourseSlugRef.current = selectedCourseSlug
@@ -40,7 +49,7 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
     const e: Record<string, string> = {}
     if (!form.name.trim() || form.name.length < 2) e.name = 'Enter your full name'
     if (!form.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email'
-    if (!form.phone || !/^(07|01|2547|2541|\+2547|\+2541)\d{8}$/.test(form.phone.replace(/\s/g, '')))
+    if (!normalizeKenyanPhone(form.phone))
       e.phone = 'Enter a valid Safaricom/Airtel number (07XXXXXXXX or 01XXXXXXXX)'
     setErrors(e)
     return Object.keys(e).length === 0
@@ -61,7 +70,7 @@ export default function EnrollmentSection({ courses }: EnrollmentSectionProps) {
         body: JSON.stringify({
           name: form.name.trim(),
           email: form.email.toLowerCase().trim(),
-          phone: form.phone.trim(),
+          phone: normalizeKenyanPhone(form.phone),
           courseId: courseForPayment.slug,
           courseSlug: courseForPayment.slug,
         }),
